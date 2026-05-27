@@ -1,0 +1,25 @@
+version: 2
+
+sources:
+  - name: silver
+    database: dev
+    schema: silver_layer
+    tables:
+      - name: sales_opportunities
+        description: "Cleansed Iceberg table from Spark silver transform"
+        columns:
+          - name: opportunity_id
+            tests: [not_null, unique]
+          - name: deal_value
+            tests: [not_null, {accepted_range: {min_value: 0}}]
+          - name: region
+            tests: [{accepted_values: {values: ["AMER", "EMEA", "APAC", "LATAM"]}}]
+
+models:
+  - name: stg_sales_opportunities
+    description: "Staged sales opportunities"
+    columns:
+      - name: opportunity_id
+        tests: [not_null, unique]
+      - name: outcome
+        tests: [{accepted_values: {values: ["Won", "Lost", "Open"]}}]
